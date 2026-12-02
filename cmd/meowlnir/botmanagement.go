@@ -146,13 +146,15 @@ func (m *Meowlnir) provisionM4ABot(ctx context.Context, owner id.UserID) (id.Use
 		return "", "", fmt.Errorf("failed to initialize bot: %w", err)
 	}
 	unlockMapLock()
-	bot.Meta.RecoveryKey, err = bot.Mach.GenerateAndVerifyWithRecoveryKey(ctx)
-	if err != nil {
-		return "", "", fmt.Errorf("failed to generate recovery key: %w", err)
-	}
-	err = m.DB.Bot.Put(ctx, bot.Meta)
-	if err != nil {
-		return "", "", fmt.Errorf("failed to save bot recovery key to database: %w", err)
+	if bot.Mach != nil {
+		bot.Meta.RecoveryKey, err = bot.Mach.GenerateAndVerifyWithRecoveryKey(ctx)
+		if err != nil {
+			return "", "", fmt.Errorf("failed to generate recovery key: %w", err)
+		}
+		err = m.DB.Bot.Put(ctx, bot.Meta)
+		if err != nil {
+			return "", "", fmt.Errorf("failed to save bot recovery key to database: %w", err)
+		}
 	}
 	for _, list := range m.Config.Meowlnir4All.DefaultWatchedLists {
 		_, err = bot.Intent.JoinRoomByID(ctx, list.RoomID)
