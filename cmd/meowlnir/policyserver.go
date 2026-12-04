@@ -52,10 +52,12 @@ func (m *Meowlnir) PostPolicyServerSign(w http.ResponseWriter, r *http.Request) 
 	if err != nil {
 		if errors.Is(err, context.Canceled) && r.Context().Err() != nil {
 			w.WriteHeader(499)
-			return
+		} else if respErr, ok := errors.AsType[mautrix.RespError](err); ok {
+			respErr.Write(w)
+		} else {
+			hlog.FromRequest(r).Err(err).Msg("Failed to handle check")
+			mautrix.MUnknown.WithMessage("Policy server error: internal server error").Write(w)
 		}
-		hlog.FromRequest(r).Err(err).Msg("Failed to handle check")
-		mautrix.MUnknown.WithMessage("Policy server error: internal server error").Write(w)
 		return
 	}
 	_, ok = parsedPDU.Signatures[m.PolicyServer.Federation.ServerName][policyeval.PolicyServerKeyID]

@@ -13,6 +13,8 @@ import (
 	"github.com/rs/zerolog"
 	"go.mau.fi/util/exerrors"
 	"go.mau.fi/util/jsontime"
+	"maunium.net/go/mautrix"
+	"maunium.net/go/mautrix/crypto/canonicaljson"
 	"maunium.net/go/mautrix/event"
 	"maunium.net/go/mautrix/federation/pdu"
 	"maunium.net/go/mautrix/format"
@@ -277,6 +279,12 @@ func (ps *PolicyServer) HandleSign(
 	newSig, ok := evt.Signatures[ps.Federation.ServerName][PolicyServerKeyID]
 	if !ok {
 		return "", errors.New("failed to retrieve signature after signing")
+	}
+	fullEvt, err := canonicaljson.Marshal(evt)
+	if err != nil {
+		return "", fmt.Errorf("failed to marshal signed PDU: %w", err)
+	} else if len(fullEvt) >= 64*1024 {
+		return "", mautrix.MTooLarge.WithMessage("Signed PDU is too large (%d bytes)", len(fullEvt))
 	}
 	err = ps.DB.PSSignature.Put(ctx, &database.PSSignature{
 		EventID:   evtID,
