@@ -26,6 +26,10 @@ func (m *MessageLength) Execute(ctx context.Context, p policyeval.ProtectionPara
 	parsed := p.Evt.Content.AsMessage()
 	switch parsed.MsgType {
 	case event.MsgText, event.MsgEmote, event.MsgNotice:
+	case event.MsgImage, event.MsgAudio, event.MsgVideo, event.MsgFile:
+		if parsed.Body == parsed.FileName {
+			return false, nil
+		}
 	default:
 		// Any other msgtype won't render as text so the length check wouldn't make sense
 		return false, nil
