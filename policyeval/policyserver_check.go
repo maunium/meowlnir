@@ -75,6 +75,13 @@ func (ps *PolicyServer) getRecommendation(
 			return "", &BlockRecommendation{Match: match, DisplayError: fmt.Sprintf("You are muted in this room: %s", recs.Mute.Reason)}, nil
 		}
 	}
+	match = evaluator.Store.MatchRoom(watchedLists, pdu.RoomID)
+	if match != nil {
+		recs := match.Recommendations()
+		if recs.Mute != nil && evtType != event.StateMember {
+			return "", &BlockRecommendation{Match: match, DisplayError: "This room is currently muted"}, nil
+		}
+	}
 	if pdu.StateKey == nil && !pdu.VerifyContentHash() {
 		return "", &BlockRecommendation{
 			Error:        fmt.Errorf("mismatching content hash"),
