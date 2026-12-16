@@ -5,3 +5,19 @@ include:
 variables:
   BINARY_NAME: meowlnir
   GOEXPERIMENT: jsonv2
+
+beeper mirror:
+  stage: manifest
+  needs:
+  - manifest
+  variables:
+    GIT_STRATEGY: none
+  dependencies: []
+  before_script:
+  - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  - docker login -u "$BEEPER_REGISTRY_USERNAME" -p "$BEEPER_REGISTRY_PASSWORD" "$BEEPER_REGISTRY"
+  script:
+  - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA-amd64
+  - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA-amd64 $BEEPER_REGISTRY/meowlnir:$CI_COMMIT_SHA-amd64
+  - docker push $BEEPER_REGISTRY/meowlnir:$CI_COMMIT_SHA-amd64
+  - docker rmi $BEEPER_REGISTRY/meowlnir:$CI_COMMIT_SHA-amd64 $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA-amd64
