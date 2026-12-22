@@ -183,7 +183,7 @@ func (ps *PolicyServer) sendNotification(ctx context.Context, eval *PolicyEvalua
 	}
 	var ageDisclaimer string
 	if age := time.Since(time.UnixMilli(evt.OriginServerTS)); age > 24*time.Hour {
-		ageDisclaimer = fmt.Sprintf(" (ℹ️ event was created %s ago)", age.String())
+		ageDisclaimer = fmt.Sprintf(" (⌛ event was created %s ago)", age.String())
 	}
 	content := fmt.Sprintf(
 		"Event %s%s by %s blocked in %s: %s\n<details><summary>Event JSON</summary>\n\n```json\n%s\n```\n</details>",
@@ -203,6 +203,7 @@ func (ps *PolicyServer) sendNotification(ctx context.Context, eval *PolicyEvalua
 			Extra: map[string]any{
 				"fi.mau.meowlnir.notification_metadata": map[string]any{
 					"room_id":          evt.RoomID,
+					"event_id":         evt.InternalMeta.EventID,
 					"sender":           evt.Sender,
 					"event_type":       evt.Type,
 					"state_key":        evt.StateKey,
@@ -230,6 +231,7 @@ func (ps *PolicyServer) HandleSign(
 	if err != nil {
 		return "", fmt.Errorf("failed to calculate event ID: %w", err)
 	}
+	evt.InternalMeta.EventID = evtID
 	log := zerolog.Ctx(ctx).With().
 		Stringer("room_id", evt.RoomID).
 		Stringer("event_id", evtID).
