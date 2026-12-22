@@ -19,8 +19,8 @@ import (
 type AntiFlood struct {
 	Limit           int              `json:"limit"` // how many events to allow before actioning
 	Per             jsontime.Seconds `json:"per"`   // the timespan in which to count events
-	MaxInfractions  int              `json:"max_infractions,omitempty"`
-	DontTrustServer bool             `json:"dont_trust_server,omitempty"` // if true, always use local time, instead of evt origin
+	MaxInfractions  int              `json:"max_infractions,omitzero"`
+	DontTrustServer bool             `json:"dont_trust_server,omitzero"` // if true, always use local time, instead of evt origin
 	counts          map[id.UserID]int
 	expire          map[id.UserID]time.Time
 	countLock       sync.Mutex

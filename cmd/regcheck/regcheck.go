@@ -2,7 +2,8 @@ package main
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"io"
@@ -100,7 +101,8 @@ func main() {
 		printlnStderr(result)
 	}
 	if *jsonOutput {
-		_ = json.NewEncoder(os.Stdout).Encode(regByServer)
+		output, _ := json.Marshal(regByServer)
+		fmt.Printf("%s\n", output)
 	} else {
 		for mode, servers := range serversByReg {
 			fmt.Println("---------------------------------------------------------------")
@@ -225,7 +227,7 @@ func checkOpenRegistration(serverName string) (string, RegMode) {
 	}
 	var cli *mautrix.Client
 	var versions *mautrix.RespVersions
-	var registerData json.RawMessage
+	var registerData jsontext.Value
 	wkResp, err := mautrix.DiscoverClientAPIWithClient(ctx, fed.ExtHTTP, serverName)
 	if wkResp != nil {
 		writeOutput("URL from .well-known: %s", wkResp.Homeserver.BaseURL)

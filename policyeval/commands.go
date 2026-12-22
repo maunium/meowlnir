@@ -4,7 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
-	"encoding/json"
+	"encoding/json/jsontext"
 	"errors"
 	"fmt"
 	"maps"
@@ -713,7 +713,7 @@ var cmdRemovePolicy = &CommandHandler{
 			return
 		}
 		for _, key := range keysToRemove {
-			resp, err := ce.Meta.Bot.SendStateEvent(ce.Ctx, list.RoomID, entityType.EventType(), key, json.RawMessage("{}"))
+			resp, err := ce.Meta.Bot.SendStateEvent(ce.Ctx, list.RoomID, entityType.EventType(), key, jsontext.Value("{}"))
 			if err != nil {
 				ce.Reply("Failed to remove policy: %v", err)
 				return
@@ -1746,13 +1746,11 @@ var cmdListsCreate = &CommandHandler{
 				"additional_creators": []id.UserID{ce.Event.Sender},
 				"type":                "support.feline.policy.lists.msc.v1",
 			},
-			InitialState: []*event.Event{
-				{
-					Type:     StateMjolnirShortcode,
-					StateKey: ptr.Ptr(""),
-					Content:  event.Content{VeryRaw: json.RawMessage(fmt.Sprintf(`{"shortcode":"%s"}`, args.Shortcode))},
-				},
-			},
+			InitialState: []*event.Event{{
+				Type:     StateMjolnirShortcode,
+				StateKey: ptr.Ptr(""),
+				Content:  event.Content{VeryRaw: jsontext.Value(fmt.Sprintf(`{"shortcode":"%s"}`, args.Shortcode))},
+			}},
 			PowerLevelOverride: &event.PowerLevelsEventContent{
 				EventsDefault: 50,
 			},
@@ -1903,7 +1901,7 @@ var cmdPolicyServerPreSign = &CommandHandler{
 		Description: event.MakeExtensibleText("The room to process"),
 	}},
 	Func: commands.WithParsedArgs(func(ce *CommandEvent, args *PolicyServerPreSignParams) {
-		if !policyServerSupported || ce.Meta.policyServer.SigningKey == nil {
+		if ce.Meta.policyServer.SigningKey == nil {
 			ce.Reply("Policy server is not available")
 			return
 		}
@@ -2085,9 +2083,9 @@ var cmdToggleProtection = &CommandHandler{
 			delete(contentCopy.Protections, args.Name)
 		} else {
 			if contentCopy.Protections == nil {
-				contentCopy.Protections = make(map[string]json.RawMessage)
+				contentCopy.Protections = make(map[string]jsontext.Value)
 			}
-			contentCopy.Protections[args.Name] = json.RawMessage("{}")
+			contentCopy.Protections[args.Name] = jsontext.Value("{}")
 		}
 		_, err := ce.Meta.Bot.SendStateEvent(ce.Ctx, ce.Meta.ManagementRoom, config.StateProtectedRooms, "", &contentCopy)
 		if err != nil {

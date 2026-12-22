@@ -19,9 +19,9 @@ import (
 // MaxJoinRate is a protection that kicks users that join past a certain threshold, to prevent join floods.
 // This can be used to set a limit of, for example, 10 joins a minute, after which users will be kicked.
 type MaxJoinRate struct {
-	Limit           int              `json:"limit"`                       // how many joins to allow before actioning
-	Per             jsontime.Seconds `json:"per"`                         // the timespan in which to count joins
-	DontTrustServer bool             `json:"dont_trust_server,omitempty"` // if true, always use local time, instead of evt origin
+	Limit           int              `json:"limit"`                      // how many joins to allow before actioning
+	Per             jsontime.Seconds `json:"per"`                        // the timespan in which to count joins
+	DontTrustServer bool             `json:"dont_trust_server,omitzero"` // if true, always use local time, instead of evt origin
 	counts          map[id.RoomID]int
 	expire          map[id.RoomID]time.Time
 	countLock       sync.Mutex

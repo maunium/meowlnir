@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 	"net/http"
 
 	"github.com/rs/zerolog/hlog"
@@ -62,7 +62,7 @@ type ReqPing struct {
 
 func (m *Meowlnir) PostAntispamPing(w http.ResponseWriter, r *http.Request) {
 	var req ReqPing
-	err := json.NewDecoder(r.Body).Decode(&req)
+	err := json.UnmarshalRead(r.Body, &req)
 	if err != nil {
 		hlog.FromRequest(r).Err(err).Msg("Failed to parse request body")
 		mautrix.MNotJSON.WithMessage("Antispam request error: invalid JSON").Write(w)
@@ -75,7 +75,7 @@ func (m *Meowlnir) PostAntispamPing(w http.ResponseWriter, r *http.Request) {
 
 func (m *Meowlnir) PostUserMayJoinRoom(w http.ResponseWriter, r *http.Request) {
 	var req ReqUserMayJoinRoom
-	err := json.NewDecoder(r.Body).Decode(&req)
+	err := json.UnmarshalRead(r.Body, &req)
 	if err != nil {
 		hlog.FromRequest(r).Err(err).Msg("Failed to parse request body")
 		mautrix.MNotJSON.WithMessage("Antispam request error: invalid JSON").Write(w)
@@ -109,7 +109,7 @@ func (m *Meowlnir) handlePotentialRoomBan(ctx context.Context, roomID id.RoomID)
 
 func (m *Meowlnir) PostUserMayInvite(w http.ResponseWriter, r *http.Request) {
 	var req ReqUserMayInvite
-	err := json.NewDecoder(r.Body).Decode(&req)
+	err := json.UnmarshalRead(r.Body, &req)
 	if err != nil {
 		hlog.FromRequest(r).Err(err).Msg("Failed to parse request body")
 		mautrix.MNotJSON.WithMessage("Antispam request error: invalid JSON").Write(w)
@@ -133,7 +133,7 @@ func (m *Meowlnir) PostUserMayInvite(w http.ResponseWriter, r *http.Request) {
 
 func (m *Meowlnir) PostFederatedUserMayInvite(w http.ResponseWriter, r *http.Request) {
 	var req ReqFederatedUserMayInvite
-	err := json.NewDecoder(r.Body).Decode(&req)
+	err := json.UnmarshalRead(r.Body, &req)
 	if err != nil {
 		hlog.FromRequest(r).Err(err).Msg("Failed to parse request body")
 		mautrix.MNotJSON.WithMessage("Antispam request error: invalid JSON").Write(w)
@@ -157,7 +157,7 @@ func (m *Meowlnir) PostFederatedUserMayInvite(w http.ResponseWriter, r *http.Req
 
 func (m *Meowlnir) PostAcceptMakeJoin(w http.ResponseWriter, r *http.Request) {
 	var req ReqAcceptMakeJoin
-	err := json.NewDecoder(r.Body).Decode(&req)
+	err := json.UnmarshalRead(r.Body, &req)
 	if err != nil {
 		hlog.FromRequest(r).Err(err).Msg("Failed to parse request body")
 		mautrix.MNotJSON.WithMessage("Antispam request error: invalid JSON").Write(w)

@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 
@@ -14,7 +14,7 @@ import (
 
 func (m *Meowlnir) PostReport(w http.ResponseWriter, r *http.Request) {
 	var req mautrix.ReqReport
-	err := json.NewDecoder(r.Body).Decode(&req)
+	err := json.UnmarshalRead(r.Body, &req)
 	if err != nil {
 		mautrix.MBadJSON.WithMessage("Invalid JSON").Write(w)
 		return

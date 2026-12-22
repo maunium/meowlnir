@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"maps"
 	"net/http"
@@ -204,7 +204,7 @@ func (m *Meowlnir) provisionM4ABot(ctx context.Context, owner id.UserID) (id.Use
 
 func (m *Meowlnir) PutBot(w http.ResponseWriter, r *http.Request) {
 	var req ReqPutBot
-	err := json.NewDecoder(r.Body).Decode(&req)
+	err := json.UnmarshalRead(r.Body, &req)
 	if err != nil {
 		mautrix.MNotJSON.WithMessage("Invalid JSON").Write(w)
 		return
@@ -317,7 +317,7 @@ func (m *Meowlnir) PostVerifyBot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req ReqVerifyBot
-	err := json.NewDecoder(r.Body).Decode(&req)
+	err := json.UnmarshalRead(r.Body, &req)
 	if err != nil {
 		mautrix.MNotJSON.WithMessage("Invalid JSON").Write(w)
 		return
@@ -373,12 +373,12 @@ func (m *Meowlnir) PostVerifyBot(w http.ResponseWriter, r *http.Request) {
 
 type ReqPutManagementRoom struct {
 	BotUsername string `json:"bot_username"`
-	Encrypted   *bool  `json:"encrypted,omitempty"`
+	Encrypted   *bool  `json:"encrypted,omitzero"`
 }
 
 func (m *Meowlnir) PutManagementRoom(w http.ResponseWriter, r *http.Request) {
 	var req ReqPutManagementRoom
-	err := json.NewDecoder(r.Body).Decode(&req)
+	err := json.UnmarshalRead(r.Body, &req)
 	if err != nil {
 		mautrix.MNotJSON.WithMessage("Invalid JSON").Write(w)
 		return

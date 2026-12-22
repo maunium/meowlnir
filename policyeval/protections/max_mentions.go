@@ -18,11 +18,11 @@ import (
 
 // MaxMentions is a protection that redacts and bans users who mention too many unique users in a given time period.
 type MaxMentions struct {
-	Limit            int              `json:"limit"`                        // how many mentions to allow before actioning
-	Per              jsontime.Seconds `json:"per"`                          // the timespan in which to count mentions
-	MaxInfractions   int              `json:"max_infractions,omitempty"`    // how many warnings can be given before a ban is issued
-	DontTrustServer  bool             `json:"dont_trust_server,omitempty"`  // if true, always use local time, instead of evt origin
-	MustHaveMentions bool             `json:"must_have_mentions,omitempty"` // if true, require that all m.room.message events have `m.mentions` present
+	Limit            int              `json:"limit"`                       // how many mentions to allow before actioning
+	Per              jsontime.Seconds `json:"per"`                         // the timespan in which to count mentions
+	MaxInfractions   int              `json:"max_infractions,omitzero"`    // how many warnings can be given before a ban is issued
+	DontTrustServer  bool             `json:"dont_trust_server,omitzero"`  // if true, always use local time, instead of evt origin
+	MustHaveMentions bool             `json:"must_have_mentions,omitzero"` // if true, require that all m.room.message events have `m.mentions` present
 	counts           map[id.UserID]int
 	expire           map[id.UserID]time.Time
 	countLock        sync.Mutex

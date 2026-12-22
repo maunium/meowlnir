@@ -26,7 +26,7 @@ type NoMedia struct {
 	DenyCustomReactions  bool        `json:"deny_custom_reactions"`  // deny m.reaction events with mxc://-prefixed keys
 	DenyInlineImages     bool        `json:"deny_inline_images"`     // deny text with mxc:// in the formatted_body
 	IgnoreUsers          []id.UserID `json:"ignore_users,omitempty"` // users to ignore for this protection
-	IgnoreUnsafe         bool        `json:"ignore_users_allow_unsafe,omitempty"`
+	IgnoreUnsafe         bool        `json:"ignore_users_allow_unsafe,omitzero"`
 }
 
 func (nm *NoMedia) Execute(ctx context.Context, p policyeval.ProtectionParams) (hit bool, err error) {

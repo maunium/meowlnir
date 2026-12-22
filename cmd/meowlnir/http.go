@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json/v2"
 	"net/http"
 
 	"github.com/rs/zerolog"
@@ -31,8 +32,8 @@ func (m *Meowlnir) AddHTTPEndpoints() {
 			OKLevel:            new(zerolog.DebugLevel),
 		}),
 		exhttp.HandleErrors(exhttp.ErrorBodies{
-			NotFound:         exerrors.Must(new(mautrix.MUnrecognized.WithMessage("Unrecognized endpoint")).MarshalJSON()),
-			MethodNotAllowed: exerrors.Must(new(mautrix.MUnrecognized.WithMessage("Invalid method for endpoint")).MarshalJSON()),
+			NotFound:         exerrors.Must(json.Marshal(new(mautrix.MUnrecognized.WithMessage("Unrecognized endpoint")))),
+			MethodNotAllowed: exerrors.Must(json.Marshal(new(mautrix.MUnrecognized.WithMessage("Invalid method for endpoint")))),
 		}),
 	)
 

@@ -3,6 +3,7 @@
 package policyeval
 
 import (
+	"cmp"
 	"context"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
@@ -28,9 +29,9 @@ import (
 )
 
 type BlockRecommendation struct {
-	Error        error            `json:"error,omitempty"`
-	Match        policylist.Match `json:"match,omitempty"`
-	DisplayError string           `json:"display_error,omitempty"`
+	Match         policylist.Match `json:"match,omitempty"`
+	InternalError string           `json:"internal_error,omitempty"`
+	DisplayError  string           `json:"display_error,omitempty"`
 }
 
 func (ps *PolicyServer) getRecommendation(
@@ -84,8 +85,8 @@ func (ps *PolicyServer) getRecommendation(
 	}
 	if pdu.StateKey == nil && !pdu.VerifyContentHash() {
 		return "", &BlockRecommendation{
-			Error:        fmt.Errorf("mismatching content hash"),
-			DisplayError: "Event is malformed",
+			InternalError: "mismatching content hash",
+			DisplayError:  "Event is malformed",
 		}, nil
 	}
 	if evaluator.rawProtections != nil {
@@ -95,8 +96,8 @@ func (ps *PolicyServer) getRecommendation(
 				Stringer("room_id", pdu.RoomID).
 				Msg("Failed to convert PDU to client event")
 			return "", &BlockRecommendation{
-				Error:        fmt.Errorf("failed to convert PDU to client event: %w", err),
-				DisplayError: "Event is malformed",
+				InternalError: fmt.Sprintf("failed to convert PDU to client event: %v", err),
+				DisplayError:  "Event is malformed",
 			}, nil
 		}
 		var parseFailed bool
@@ -133,8 +134,8 @@ func (ps *PolicyServer) getRecommendation(
 				zerolog.Ctx(ctx).Trace().Bool("spam", rec).Str("protection", name).Msg("Evaluated protection")
 				if rec {
 					return "", &BlockRecommendation{
-						Error:        fmt.Errorf("protection %q rejected event", name),
-						DisplayError: "This message has been rejected as probable spam",
+						InternalError: fmt.Sprintf("protection %q rejected event", name),
+						DisplayError:  "This message has been rejected as probable spam",
 					}, nil
 				}
 			}
@@ -175,12 +176,6 @@ func (ps *PolicyServer) sendNotification(ctx context.Context, eval *PolicyEvalua
 			float64(len(marshalled)-30000)/1024.0,
 		)
 	}
-	var errMsg string
-	if rec.Error != nil {
-		errMsg = rec.Error.Error()
-	} else {
-		errMsg = rec.DisplayError
-	}
 	var ageDisclaimer string
 	if age := time.Since(time.UnixMilli(evt.OriginServerTS)); age > 24*time.Hour {
 		ageDisclaimer = fmt.Sprintf(" (⌛ event was created %s ago)", age.String())
@@ -191,7 +186,7 @@ func (ps *PolicyServer) sendNotification(ctx context.Context, eval *PolicyEvalua
 		ageDisclaimer,
 		format.MarkdownMention(evt.Sender),
 		format.MarkdownMentionRoomID(srcMeta.Name, evt.RoomID, ps.Federation.ServerName),
-		errMsg,
+		cmp.Or(rec.InternalError, rec.DisplayError),
 		marshalled,
 	)
 	eval.Bot.SendNoticeOpts(
@@ -305,8 +300,6 @@ func (ps *PolicyServer) HandleSign(
 	}
 	return "", nil
 }
-
-const policyServerSupported = true
 
 func (ps *PolicyServer) PreSignEvents(ctx context.Context, createEvt *event.CreateEventContent, events map[id.EventID]*synapsedb.OldEvent) (signed, failed int, err error) {
 	serverName := ps.Federation.ServerName

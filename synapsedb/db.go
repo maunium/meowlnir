@@ -2,7 +2,7 @@ package synapsedb
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/jsontext"
 	"time"
 
 	"github.com/lib/pq"
@@ -103,17 +103,17 @@ func (s *SynapseDB) GetEvent(ctx context.Context, eventID id.EventID) (*event.Ev
 }
 
 type OldEvent struct {
-	StreamOrder int64           `json:"stream_order"`
-	EventID     id.EventID      `json:"event_id"`
-	PDU         json.RawMessage `json:"pdu"`
-	Reject      bool            `json:"reject"`
+	StreamOrder int64          `json:"stream_order"`
+	EventID     id.EventID     `json:"event_id"`
+	PDU         jsontext.Value `json:"pdu"`
+	Reject      bool           `json:"reject"`
 }
 
 var scanOldEvent = dbutil.ConvertRowFn[*OldEvent](func(row dbutil.Scannable) (e *OldEvent, err error) {
 	e = &OldEvent{}
 	var pdu []byte
 	err = row.Scan(&e.StreamOrder, &e.EventID, &pdu, &e.Reject)
-	e.PDU = json.RawMessage(pdu)
+	e.PDU = jsontext.Value(pdu)
 	return
 })
 
