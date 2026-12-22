@@ -7,7 +7,6 @@ import (
 
 	"github.com/rs/zerolog"
 	"go.mau.fi/util/exzerolog"
-	"go.mau.fi/util/ptr"
 	"maunium.net/go/mautrix"
 	"maunium.net/go/mautrix/event"
 	"maunium.net/go/mautrix/format"
@@ -58,7 +57,7 @@ func (pe *PolicyEvaluator) HandleUserMayInvite(ctx context.Context, inviter, inv
 		log.Warn().Str("server_name", inviterServer).Msg("Failed to parse inviter server name")
 	} else if parsedServerName.Type == id.ServerNameIPv4 || parsedServerName.Type == id.ServerNameIPv6 {
 		log.Debug().Msg("Blocking invite from IP server name")
-		return ptr.Ptr(mautrix.MForbidden.WithMessage("IP server names are not allowed to send invites"))
+		return new(mautrix.MForbidden.WithMessage("IP server names are not allowed to send invites"))
 	}
 	lists := pe.GetWatchedLists()
 
@@ -89,7 +88,7 @@ func (pe *PolicyEvaluator) HandleUserMayInvite(ctx context.Context, inviter, inv
 			Str("policy_entity", rec.EntityOrHash()).
 			Str("policy_reason", rec.Reason).
 			Msg("Blocking invite from banned user")
-		return ptr.Ptr(mautrix.MForbidden.WithMessage("You're not allowed to send invites"))
+		return new(mautrix.MForbidden.WithMessage("You're not allowed to send invites"))
 	}
 
 	if rec = pe.Store.MatchRoom(lists, roomID).Recommendations().BanOrUnban; rec != nil && rec.Recommendation != event.PolicyRecommendationUnban && !inviteBlockOverridden {
@@ -97,7 +96,7 @@ func (pe *PolicyEvaluator) HandleUserMayInvite(ctx context.Context, inviter, inv
 			Str("policy_entity", rec.EntityOrHash()).
 			Str("policy_reason", rec.Reason).
 			Msg("Blocking invite to banned room")
-		return ptr.Ptr(mautrix.MForbidden.WithMessage("Inviting users to this room is not allowed"))
+		return new(mautrix.MForbidden.WithMessage("Inviting users to this room is not allowed"))
 	}
 
 	if rec = pe.Store.MatchServer(lists, inviterServer).Recommendations().BanOrUnban; rec != nil && rec.Recommendation != event.PolicyRecommendationUnban && !inviteBlockOverridden {
@@ -105,7 +104,7 @@ func (pe *PolicyEvaluator) HandleUserMayInvite(ctx context.Context, inviter, inv
 			Str("policy_entity", rec.EntityOrHash()).
 			Str("policy_reason", rec.Reason).
 			Msg("Blocking invite from banned server")
-		return ptr.Ptr(mautrix.MForbidden.WithMessage("You're not allowed to send invites"))
+		return new(mautrix.MForbidden.WithMessage("You're not allowed to send invites"))
 	}
 
 	// Parsing room IDs is generally not allowed, but in this case,
@@ -121,7 +120,7 @@ func (pe *PolicyEvaluator) HandleUserMayInvite(ctx context.Context, inviter, inv
 				Str("policy_entity", rec.EntityOrHash()).
 				Str("policy_reason", rec.Reason).
 				Msg("Blocking invite to room on banned server")
-			return ptr.Ptr(mautrix.MForbidden.WithMessage("Inviting users to this room is not allowed"))
+			return new(mautrix.MForbidden.WithMessage("Inviting users to this room is not allowed"))
 		}
 	}
 	rec = nil
@@ -144,7 +143,7 @@ func (pe *PolicyEvaluator) HandleUserMayInvite(ctx context.Context, inviter, inv
 			&bot.SendNoticeOpts{Mentions: &event.Mentions{}},
 		)
 		if block {
-			return ptr.Ptr(mautrix.MForbidden.WithMessage("You're not allowed to invite that user"))
+			return new(mautrix.MForbidden.WithMessage("You're not allowed to invite that user"))
 		}
 	}
 
@@ -189,7 +188,7 @@ func (pe *PolicyEvaluator) HandleAcceptMakeJoin(ctx context.Context, roomID id.R
 			format.MarkdownMentionRoomID("", roomID),
 			rec.EntityOrHash(), rec.Reason,
 		)
-		return ptr.Ptr(mautrix.MForbidden.WithMessage("You're banned from this room"))
+		return new(mautrix.MForbidden.WithMessage("You're banned from this room"))
 	}
 
 	zerolog.Ctx(ctx).Debug().

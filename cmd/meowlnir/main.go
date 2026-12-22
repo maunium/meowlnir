@@ -26,7 +26,6 @@ import (
 	"go.mau.fi/util/exsync"
 	"go.mau.fi/util/exzerolog"
 	"go.mau.fi/util/glob"
-	"go.mau.fi/util/ptr"
 	"gopkg.in/yaml.v3"
 	flag "maunium.net/go/mauflag"
 	"maunium.net/go/mautrix"
@@ -96,7 +95,7 @@ func (m *Meowlnir) loadSecret(secret string) *[32]byte {
 		}
 		return (*[32]byte)(decoded)
 	}
-	return ptr.Ptr(util.SHA256String(secret))
+	return new(util.SHA256String(secret))
 }
 
 func (m *Meowlnir) Init(configPath string, noSaveConfig bool) {
@@ -157,7 +156,7 @@ func (m *Meowlnir) Init(configPath string, noSaveConfig bool) {
 			URL:                 m.Config.Meowlnir.Address,
 			AppToken:            m.Config.Meowlnir.ASToken,
 			ServerToken:         m.Config.Meowlnir.HSToken,
-			RateLimited:         ptr.Ptr(false),
+			RateLimited:         new(false),
 			SoruEphemeralEvents: true,
 			EphemeralEvents:     true,
 			MSC3202:             true,

@@ -352,39 +352,36 @@ func (pe *PolicyEvaluator) RedactUser(ctx context.Context, userID id.UserID, rea
 		return pe.redactUserSynapse(ctx, userID, reason, allowReredact)
 	} else if pe.Bot.Client.SpecVersions.Supports(mautrix.FeatureUserRedaction) {
 		return pe.redactUserMSC4194(ctx, userID, reason)
-	} else {
-		zerolog.Ctx(ctx).Warn().
-			Stringer("user_id", userID).
-			Msg("Falling back to history iteration based event discovery for redaction. This is slow.")
-		var (
-			wg                  sync.WaitGroup
-			totalRedactedAtomic atomic.Int64
-		)
-		for _, roomID := range pe.GetProtectedRooms() {
-			wg.Go(func() {
-				redactedCount, err := pe.redactRecentMessages(ctx, roomID, userID, 24*time.Hour, true, reason)
-				if err != nil {
-					zerolog.Ctx(ctx).Err(err).
-						Stringer("user_id", userID).
-						Stringer("room_id", roomID).
-						Msg("Failed to redact recent messages")
-					return
-				}
-				totalRedactedAtomic.Add(int64(redactedCount))
-				if redactedCount > 0 {
-					pe.sendNotice(
-						ctx,
-						"Redacted %d events from ||%s|| in %s",
-						redactedCount,
-						format.MarkdownMention(userID),
-						format.MarkdownMentionRoomID("", roomID),
-					)
-				}
-			})
-		}
-		wg.Wait()
-		return int(totalRedactedAtomic.Load())
 	}
+	zerolog.Ctx(ctx).Warn().
+		Stringer("user_id", userID).
+		Msg("Falling back to history iteration based event discovery for redaction. This is slow.")
+	var wg sync.WaitGroup
+	var totalRedactedAtomic atomic.Int64
+	for _, roomID := range pe.GetProtectedRooms() {
+		wg.Go(func() {
+			redactedCount, err := pe.redactRecentMessages(ctx, roomID, userID, 24*time.Hour, true, reason)
+			if err != nil {
+				zerolog.Ctx(ctx).Err(err).
+					Stringer("user_id", userID).
+					Stringer("room_id", roomID).
+					Msg("Failed to redact recent messages")
+				return
+			}
+			totalRedactedAtomic.Add(int64(redactedCount))
+			if redactedCount > 0 {
+				pe.sendNotice(
+					ctx,
+					"Redacted %d events from ||%s|| in %s",
+					redactedCount,
+					format.MarkdownMention(userID),
+					format.MarkdownMentionRoomID("", roomID),
+				)
+			}
+		})
+	}
+	wg.Wait()
+	return int(totalRedactedAtomic.Load())
 }
 
 func (pe *PolicyEvaluator) redactEventsInRoom(ctx context.Context, userID id.UserID, roomID id.RoomID, events []id.EventID, reason string) (successCount, failedCount int) {

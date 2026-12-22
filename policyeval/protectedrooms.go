@@ -135,17 +135,15 @@ func (pe *PolicyEvaluator) tryProtectingRoom(ctx context.Context, joinedRooms *m
 	} else if claimer := pe.claimProtected(roomID, pe, true); claimer != pe {
 		if claimer != nil && claimer.Bot.UserID == pe.Bot.UserID {
 			return nil, fmt.Sprintf("* Room %s is already protected by %s", format.MarkdownMentionRoomID("", roomID), format.MarkdownMentionRoomID("", claimer.ManagementRoom))
+		} else if claimer != nil {
+			zerolog.Ctx(ctx).Debug().
+				Stringer("claimer_user_id", claimer.Bot.UserID).
+				Stringer("claimer_room_id", claimer.ManagementRoom).
+				Msg("Failed to protect room that's already claimed by another bot")
 		} else {
-			if claimer != nil {
-				zerolog.Ctx(ctx).Debug().
-					Stringer("claimer_user_id", claimer.Bot.UserID).
-					Stringer("claimer_room_id", claimer.ManagementRoom).
-					Msg("Failed to protect room that's already claimed by another bot")
-			} else {
-				zerolog.Ctx(ctx).Warn().Msg("Failed to protect room, but no existing claimer found, likely a management room")
-			}
-			return nil, fmt.Sprintf("* Room %s is already protected by another bot", format.MarkdownMentionRoomID("", roomID))
+			zerolog.Ctx(ctx).Warn().Msg("Failed to protect room, but no existing claimer found, likely a management room")
 		}
+		return nil, fmt.Sprintf("* Room %s is already protected by another bot", format.MarkdownMentionRoomID("", roomID))
 	}
 	var err error
 	if joinedRooms == nil {

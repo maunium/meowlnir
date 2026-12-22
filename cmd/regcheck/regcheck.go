@@ -20,7 +20,6 @@ import (
 	"go.mau.fi/util/exerrors"
 	"go.mau.fi/util/exhttp"
 	"go.mau.fi/util/exzerolog"
-	"go.mau.fi/util/ptr"
 	"go.mau.fi/zeroconfig"
 	"golang.org/x/sync/semaphore"
 	"maunium.net/go/mauflag"
@@ -61,7 +60,7 @@ func main() {
 			Type:   zeroconfig.WriterTypeStderr,
 			Format: zeroconfig.LogFormatPrettyColored,
 		}},
-		MinLevel: ptr.Ptr(zerolog.TraceLevel),
+		MinLevel: new(zerolog.TraceLevel),
 	}).Compile())
 	exzerolog.SetupDefaults(log)
 	ctx = log.WithContext(context.Background())

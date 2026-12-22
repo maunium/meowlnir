@@ -19,7 +19,6 @@ import (
 	"go.mau.fi/util/exfmt"
 	"go.mau.fi/util/glob"
 	"go.mau.fi/util/progver"
-	"go.mau.fi/util/ptr"
 	"maunium.net/go/mautrix"
 	"maunium.net/go/mautrix/commands"
 	"maunium.net/go/mautrix/event"
@@ -394,7 +393,7 @@ var cmdRedactRecent = &CommandHandler{
 		}
 		since, err := time.ParseDuration(args.Since)
 		if err != nil {
-			uri, uriErr := id.ParseMatrixURIOrMatrixToURL(string(args.Since))
+			uri, uriErr := id.ParseMatrixURIOrMatrixToURL(args.Since)
 			if uri != nil && uri.EventID() != "" {
 				afterEvt, err := ce.Meta.Bot.GetEvent(ce.Ctx, room, uri.EventID())
 				if err != nil {
@@ -549,9 +548,8 @@ func (pe *PolicyEvaluator) deduplicatePolicy(
 				time.UnixMilli(rec.Timestamp).String(),
 			)
 			return "", false
-		} else {
-			return rec.StateKey, true
 		}
+		return rec.StateKey, true
 	} else if (policy.Recommendation != event.PolicyRecommendationUnban && rec.Recommendation == event.PolicyRecommendationUnban) ||
 		(policy.Recommendation == event.PolicyRecommendationUnban && rec.Recommendation != event.PolicyRecommendationUnban) {
 		ce.Reply(
@@ -563,9 +561,8 @@ func (pe *PolicyEvaluator) deduplicatePolicy(
 			time.UnixMilli(rec.Timestamp).String(),
 		)
 		return "", false
-	} else {
-		return "", true
 	}
+	return "", true
 }
 
 type BanParams struct {
@@ -1652,14 +1649,14 @@ var cmdListsUnsubscribe = &CommandHandler{
 		contentCopy := *evtContent
 		contentCopy.Lists = slices.Clone(contentCopy.Lists)
 		ce.Meta.watchedListsLock.RUnlock()
-		resolvedRoom, _, _ := resolveRoomFull(ce, string(args.Room))
+		resolvedRoom, _, _ := resolveRoomFull(ce, args.Room)
 		if resolvedRoom == "" {
 			ce.Reply("Failed to resolve room %s", format.SafeMarkdownCode(args.Room))
 			return
 		}
 		itemIdx := -1
 		for i, list := range contentCopy.Lists {
-			if list.RoomID == resolvedRoom || list.Shortcode == string(args.Room) {
+			if list.RoomID == resolvedRoom || list.Shortcode == args.Room {
 				itemIdx = i
 				break
 			}
@@ -1748,7 +1745,7 @@ var cmdListsCreate = &CommandHandler{
 			},
 			InitialState: []*event.Event{{
 				Type:     StateMjolnirShortcode,
-				StateKey: ptr.Ptr(""),
+				StateKey: new(""),
 				Content:  event.Content{VeryRaw: jsontext.Value(fmt.Sprintf(`{"shortcode":"%s"}`, args.Shortcode))},
 			}},
 			PowerLevelOverride: &event.PowerLevelsEventContent{

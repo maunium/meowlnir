@@ -10,7 +10,6 @@ import (
 
 	"github.com/rs/zerolog/hlog"
 	"go.mau.fi/util/exerrors"
-	"go.mau.fi/util/ptr"
 	"maunium.net/go/mautrix"
 	"maunium.net/go/mautrix/id"
 
@@ -24,7 +23,7 @@ const (
 	contextKeyUserID
 )
 
-func disabledAPI(w http.ResponseWriter, r *http.Request) {
+func disabledAPI(w http.ResponseWriter, _ *http.Request) {
 	mautrix.MUnknownToken.WithMessage("This API is disabled").Write(w)
 }
 
@@ -79,7 +78,7 @@ func (m *Meowlnir) checkMatrixOAuth(r *http.Request) (id.UserID, *mautrix.RespEr
 	}
 	parts := strings.SplitN(fullToken, ";", 2)
 	if len(parts) != 2 {
-		return "", ptr.Ptr(mautrix.MUnknownToken.WithMessage("Invalid Authorization header format"))
+		return "", new(mautrix.MUnknownToken.WithMessage("Invalid Authorization header format"))
 	}
 	serverName := parts[0]
 	token := parts[1]
@@ -90,13 +89,13 @@ func (m *Meowlnir) checkMatrixOAuth(r *http.Request) (id.UserID, *mautrix.RespEr
 			return "", &respErr
 		}
 		hlog.FromRequest(r).Err(err).Msg("Failed to verify access token")
-		return "", ptr.Ptr(mautrix.MUnknownToken.WithMessage("Failed to verify access token"))
+		return "", new(mautrix.MUnknownToken.WithMessage("Failed to verify access token"))
 	}
 	_, realServerName, err := resp.Sub.ParseAndValidateRelaxed()
 	if err != nil {
-		return "", ptr.Ptr(mautrix.MUnknownToken.WithMessage("Invalid user ID in token verification response: %w", err))
+		return "", new(mautrix.MUnknownToken.WithMessage("Invalid user ID in token verification response: %w", err))
 	} else if realServerName != serverName {
-		return "", ptr.Ptr(mautrix.MUnknownToken.WithMessage("Provided server name does not match returned server name (%q != %q)", serverName, realServerName))
+		return "", new(mautrix.MUnknownToken.WithMessage("Provided server name does not match returned server name (%q != %q)", serverName, realServerName))
 	}
 	m.federationTokenCache.Push(fullToken, federationTokenCacheValue{
 		exp:    time.Now().Add(5 * time.Minute),

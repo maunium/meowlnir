@@ -88,12 +88,11 @@ func (pe *PolicyEvaluator) HandleReport(ctx context.Context, senderClient *mautr
 					Err:        fmt.Sprintf("%s has an unban recommendation: %s", target, rec.Reason),
 					StatusCode: http.StatusConflict,
 				}
-			} else {
-				return mautrix.RespError{
-					ErrCode:    "FI.MAU.MEOWLNIR.ALREADY_BANNED",
-					Err:        fmt.Sprintf("%s is already banned for: %s", target, rec.Reason),
-					StatusCode: http.StatusConflict,
-				}
+			}
+			return mautrix.RespError{
+				ErrCode:    "FI.MAU.MEOWLNIR.ALREADY_BANNED",
+				Err:        fmt.Sprintf("%s is already banned for: %s", target, rec.Reason),
+				StatusCode: http.StatusConflict,
 			}
 		}
 		policy := &event.ModPolicyContent{
